@@ -642,19 +642,34 @@ const PIPELINE = [
 
 function pipeline(byStatus) {
   const count = (s) => byStatus[s] || 0;
+  const peak = Math.max(1, ...PIPELINE.map(([s]) => count(s)));
   return el("div", { class: "pipeline" },
-    el("div", { class: "pipeline-track", style: `--steps:${PIPELINE.length}` },
+    el("div", { class: "pipeline-track" },
       PIPELINE.map(([status, name], i) => {
         const n = count(status);
         const cls = status === "approved" && n ? "done" : n ? "active" : "";
         return el("div", { class: `gate ${cls}` },
-          el("span", { class: "gate-dot", "aria-hidden": "true" }, status === "approved" && n ? icon("check") : i + 1),
-          el("span", { class: "gate-name" }, name),
-          el("span", { class: "gate-count" }, n));
+          el("div", { class: "gate-well", "aria-hidden": "true" },
+            el("span", { class: "gate-bar", style: `--h:${Math.round((n / peak) * 100)}%;--i:${i}` })),
+          el("span", { class: "gate-count" }, n),
+          el("span", { class: "gate-name" }, status === "approved" && n ? icon("check") : null, name));
       })),
     el("div", { class: "pipeline-exits" },
       el("span", {}, "Failed deterministic checks ", el("strong", {}, count("auto_check_failed"))),
       el("span", {}, "Rejected ", el("strong", {}, count("rejected")))));
+}
+
+function billingSplit(t) {
+  const parts = [
+    ["Paid", t.paid_cents, "var(--primary)"],
+    ["Outstanding", t.outstanding_cents, "var(--warn)"],
+    ["Not invoiced", t.metered_uninvoiced_cents, "var(--muted)"],
+  ];
+  const total = parts.reduce((sum, [, v]) => sum + (v || 0), 0);
+  return el("div", { class: "stack" },
+    el("div", { class: "split-bar", role: "img", "aria-label": parts.map(([n, v]) => `${n} ${money(v || 0)}`).join(", ") },
+      total ? parts.filter(([, v]) => v > 0).map(([, v, c]) => el("span", { style: `flex:${v};background:${c}` })) : null),
+    el("div", { class: "split-legend" }, parts.map(([n, , c]) => el("span", {}, el("i", { style: `background:${c}` }), n))));
 }
 
 async function viewOverview() {
@@ -701,7 +716,7 @@ async function viewOverview() {
               progressBar(pr.completed, pr.total, `${p.name} progress`)),
             avatarStack(pr.assignees, 3));
         })) : empty("No projects yet", "Create a firm, then a project to start collecting data.")),
-      card(cardHead("Billing", "Across all firms"), kv([
+      card(cardHead("Billing", "Across all firms"), billingSplit(t), kv([
         ["Metered", money(t.metered_cents)],
         ["Metered, not invoiced", money(t.metered_uninvoiced_cents)],
         ["Invoiced", money(t.invoiced_cents)],
