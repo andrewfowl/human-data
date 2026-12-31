@@ -30,6 +30,8 @@ const ICONS = {
   search: ["c:11,11,8", "m21 21-4.3-4.3"],
   plus: ["M5 12h14", "M12 5v14"],
   menu: ["M4 6h16", "M4 12h16", "M4 18h16"],
+  moon: ["M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"],
+  sun: ["c:12,12,4", "M12 2v2", "M12 20v2", "m4.9 4.9 1.4 1.4", "m17.7 17.7 1.4 1.4", "M2 12h2", "M20 12h2", "m4.9 19.1 1.4-1.4", "m17.7 6.3 1.4-1.4"],
   logout: ["M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4", "m16 17 5-5-5-5", "M21 12H9"],
   x: ["M18 6 6 18", "m6 6 12 12"],
   check: ["M20 6 9 17l-5-5"],
@@ -466,6 +468,32 @@ function defaultRoute() {
   return "#/my-tasks";
 }
 
+const THEME_KEY = "hdf-theme";
+const THEME_GROUND = { light: "#eef2ee", dark: "#0c1411" };
+const systemLight = matchMedia("(prefers-color-scheme: light)");
+const currentTheme = () => document.documentElement.dataset.theme || (systemLight.matches ? "light" : "dark");
+
+function paintThemeToggle(btn) {
+  const theme = currentTheme();
+  btn.setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+  btn.title = btn.getAttribute("aria-label");
+  btn.replaceChildren(icon(theme === "dark" ? "sun" : "moon"));
+}
+
+function themeToggle() {
+  const btn = el("button", { type: "button", class: "ghost icon-only theme-toggle", onclick: () => {
+    const next = currentTheme() === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem(THEME_KEY, next); } catch {}
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", THEME_GROUND[next]));
+    paintThemeToggle(btn);
+  } });
+  paintThemeToggle(btn);
+  return btn;
+}
+
+systemLight.addEventListener("change", () => document.querySelectorAll(".theme-toggle").forEach(paintThemeToggle));
+
 const sectionOf = (href) => href.split("/").slice(0, 2).join("/");
 
 function layout(content) {
@@ -500,7 +528,8 @@ function layout(content) {
         href ? el("a", { href }, text) : el("span", { "aria-current": "page" }, text),
       ])),
     el("button", { type: "button", class: "search-trigger", onclick: openPalette, "aria-label": "Search and jump to" },
-      icon("search"), el("span", { class: "label-text" }, "Search or jump to…"), el("kbd", {}, /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K")));
+      icon("search"), el("span", { class: "label-text" }, "Search or jump to…"), el("kbd", {}, /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K")),
+    themeToggle());
 
   const main = el("main", { id: "main", tabindex: "-1" }, content);
   root.replaceChildren(sidebar, el("div", { class: "workspace" }, topbar, main));

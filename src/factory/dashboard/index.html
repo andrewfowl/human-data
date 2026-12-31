@@ -13,6 +13,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" href="/app/app.css">
+  <script>
+    (() => {
+      let stored = null;
+      try { stored = localStorage.getItem("hdf-theme"); } catch {}
+      if (stored !== "light" && stored !== "dark") return;
+      document.documentElement.dataset.theme = stored;
+      const ground = stored === "light" ? "#eef2ee" : "#0c1411";
+      document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", ground));
+    })();
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
