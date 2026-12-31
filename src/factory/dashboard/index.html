@@ -3,18 +3,33 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#faf7f2" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#16130f" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#eef2ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0c1411" media="(prefers-color-scheme: dark)">
   <title>Dashboard · Human Data Factory</title>
-  <meta name="description" content="Operations dashboard for the Human Data Factory: experts, projects, review queue, billing and exports.">
+  <meta name="description" content="Project management for expert-written AI training data: projects, task boards, expert network, human review, release controls and billing.">
+  <link rel="icon" href="/app/logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/app/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" href="/app/app.css">
+  <script>
+    (() => {
+      let stored = null;
+      try { stored = localStorage.getItem("hdf-theme"); } catch {}
+      if (stored !== "light" && stored !== "dark") return;
+      document.documentElement.dataset.theme = stored;
+      const ground = stored === "light" ? "#eef2ee" : "#0c1411";
+      document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", ground));
+    })();
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <div id="root" class="shell">
+  <div id="root">
     <p class="loading" role="status">Loading…</p>
   </div>
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
   <script type="module" src="/app/app.js"></script>
 </body>
 </html>

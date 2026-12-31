@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eef2ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0c1411" media="(prefers-color-scheme: dark)">
+  <title>Human Data Factory · Audited finance training data</title>
+  <meta name="description" content="Expert-written finance and accounting training data for AI. Vetted CPAs and CFAs, five quality gates, dual-control release and a hash-chained audit trail behind every record.">
+  <link rel="icon" href="/app/logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/app/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="/app/landing.css">
+  <script>
+    (() => {
+      const KEY = "hdf-theme";
+      const GROUND = { light: "#eef2ee", dark: "#0c1411" };
+      const root = document.documentElement;
+      const systemLight = matchMedia("(prefers-color-scheme: light)");
+      let stored = null;
+      try { stored = localStorage.getItem(KEY); } catch {}
+      if (stored === "light" || stored === "dark") root.dataset.theme = stored;
+
+      const current = () => root.dataset.theme || (systemLight.matches ? "light" : "dark");
+      const sync = () => {
+        const theme = current();
+        const btn = document.querySelector(".theme-toggle");
+        if (btn) {
+          btn.dataset.current = theme;
+          btn.setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+        }
+        if (root.dataset.theme) {
+          document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", GROUND[theme]));
+        }
+      };
+
+      addEventListener("DOMContentLoaded", () => {
+        sync();
+        document.querySelector(".theme-toggle").addEventListener("click", () => {
+          const next = current() === "dark" ? "light" : "dark";
+          root.dataset.theme = next;
+          try { localStorage.setItem(KEY, next); } catch {}
+          sync();
+        });
+      });
+      systemLight.addEventListener("change", sync);
+    })();
+
+    if ("IntersectionObserver" in window) {
+      document.documentElement.classList.add("js");
+      addEventListener("DOMContentLoaded", () => {
+        const gates = document.querySelector(".gates");
+        const io = new IntersectionObserver(([entry]) => {
+          if (entry.isIntersecting) { gates.classList.add("in-view"); io.disconnect(); }
+        }, { threshold: 0.35 });
+        io.observe(gates);
+      });
+    }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="bar">
+    <a class="wordmark" href="/" aria-label="Human Data Factory home">
+      <img src="/app/logo.svg" alt="" width="28" height="28">
+      <span>Human Data Factory</span>
+    </a>
+    <nav aria-label="Sections">
+      <a href="#gates">Quality gates</a>
+      <a href="#experts">Experts</a>
+      <a href="#controls">Controls</a>
+      <a href="/docs">API</a>
+    </nav>
+    <div class="bar-actions">
+      <button class="theme-toggle" type="button" aria-label="Switch to light theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <a class="btn" href="/app">Open the dashboard</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <h1 id="hero-title">Finance training data, audited before it ships.</h1>
+        <p class="lede">Vetted CPAs and CFAs write every record. Five quality gates and a hash-chained audit trail stand between their draft and your model.</p>
+        <div class="cta">
+          <a class="btn btn-lg" href="/app">Open the dashboard</a>
+          <a class="btn btn-lg btn-quiet" href="/docs">Read the API docs</a>
+        </div>
+        <dl class="facts">
+          <div><dt>Datasets</dt><dd>SFT and evaluation sets</dd></div>
+          <div><dt>Domains</dt><dd>Reporting, audit, tax, valuation</dd></div>
+          <div><dt>Release</dt><dd>Two people sign every export</dd></div>
+        </dl>
+      </div>
+      <figure class="hero-figure">
+        <img src="/app/img/workpaper.jpg" alt="An auditor's ledger workpaper with red pencil tick marks beside each figure" width="1280" height="800" fetchpriority="high">
+        <figcaption>Every figure ticked by a second pair of eyes.</figcaption>
+      </figure>
+    </section>
+
+    <section id="gates" class="gates" aria-labelledby="gates-title">
+      <div class="section-head">
+        <h2 id="gates-title">Five gates between a draft and a release</h2>
+        <p>A record moves left to right. It ships only when every gate has ticked it. Anything that fails goes back to the expert with the reason attached.</p>
+      </div>
+      <ol class="gate-track">
+        <li class="gate-stop" style="--i:0">
+          <svg class="tick" viewBox="0 0 48 32" aria-hidden="true"><path d="M3 17 L16 28 L45 3"/></svg>
+          <h3>Deterministic checks</h3>
+          <p>Schema, length and citation validators run the moment a record is submitted.</p>
+          <span class="fail">Fails out on a broken schema or missing citation</span>
+        </li>
+        <li class="gate-stop" style="--i:1">
+          <svg class="tick" viewBox="0 0 48 32" aria-hidden="true"><path d="M3 17 L16 28 L45 3"/></svg>
+          <h3>Autonomous QC</h3>
+          <p>An LLM judge scores the answer against the project rubric, line by line.</p>
+          <span class="fail">Low scores are escalated to a person</span>
+        </li>
+        <li class="gate-stop" style="--i:2">
+          <svg class="tick" viewBox="0 0 48 32" aria-hidden="true"><path d="M3 17 L16 28 L45 3"/></svg>
+          <h3>Human review</h3>
+          <p>A senior reviewer reads every escalation and a random sample of the rest.</p>
+          <span class="fail">Returned for revision with written notes</span>
+        </li>
+        <li class="gate-stop" style="--i:3">
+          <svg class="tick" viewBox="0 0 48 32" aria-hidden="true"><path d="M3 17 L16 28 L45 3"/></svg>
+          <h3>Gold calibration</h3>
+          <p>Blind tasks with known answers keep scoring each expert while they work.</p>
+          <span class="fail">Drifting experts lose access to the track</span>
+        </li>
+        <li class="gate-stop" style="--i:4">
+          <svg class="tick" viewBox="0 0 48 32" aria-hidden="true"><path d="M3 17 L16 28 L45 3"/></svg>
+          <h3>Dual-control release</h3>
+          <p>One person prepares the export. A second person approves it before it leaves.</p>
+          <span class="fail">No single person can ship data alone</span>
+        </li>
+      </ol>
+    </section>
+
+    <section id="experts" class="experts" aria-labelledby="experts-title">
+      <figure class="experts-figure">
+        <img src="/app/img/expert.jpg" alt="A chartered accountant marking printed financial statements with a red pencil" width="895" height="1120" loading="lazy" decoding="async">
+      </figure>
+      <div class="experts-copy">
+        <h2 id="experts-title">Written by people who sign audit opinions</h2>
+        <p class="lede">Every expert passes a domain exam for each track before they see a single task. Blind gold tasks keep checking them for as long as they work with you.</p>
+        <ul class="tracks">
+          <li><strong>Financial reporting</strong><span>Revenue recognition, leases, consolidation under US GAAP and IFRS</span></li>
+          <li><strong>Audit and assurance</strong><span>Going concern, materiality, sampling and evidence judgements</span></li>
+          <li><strong>Tax</strong><span>Corporate and indirect tax treatment, provisions and disclosures</span></li>
+          <li><strong>Corporate finance</strong><span>Valuation, capital structure, modelling and deal accounting</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="controls" class="controls" aria-labelledby="controls-title">
+      <div class="section-head">
+        <h2 id="controls-title">Every record carries its own paper trail</h2>
+        <p>Each action is written to an append-only log, and each entry seals the one before it. Change one line and the chain stops verifying.</p>
+      </div>
+      <ol class="chain" aria-label="Example audit chain">
+        <li><span class="event">submission.created</span><span class="who">Priya Raman, expert</span><span class="hash">7f3a…c21e</span></li>
+        <li><span class="event">qc.scored</span><span class="who">Autonomous QC, 0.91</span><span class="hash">b804…19d0</span></li>
+        <li><span class="event">review.approved</span><span class="who">Marcus Lee, reviewer</span><span class="hash">e6c2…5a7b</span></li>
+        <li><span class="event">export.released</span><span class="who">Second approver</span><span class="hash">0d91…f3c4</span></li>
+      </ol>
+      <div class="control-list">
+        <div>
+          <h3>Dual control</h3>
+          <p>Exports, key changes and role grants each need a second person.</p>
+        </div>
+        <div>
+          <h3>Reconciled billing</h3>
+          <p>Metered usage per firm, invoiced externally or through Stripe, checked against the ledger daily.</p>
+        </div>
+        <div>
+          <h3>Scoped access</h3>
+          <p>Clients see only their firm. Experts see only the tracks they qualified for.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="start" aria-labelledby="start-title">
+      <h2 id="start-title">Start a dataset this week</h2>
+      <p>Sign in with your API key to create a firm, open a project and assign experts. New deployment? <code>POST /bootstrap</code> creates the first admin and their key.</p>
+      <div class="cta">
+        <a class="btn btn-lg btn-invert" href="/app">Open the dashboard</a>
+        <a class="btn btn-lg btn-quiet-invert" href="/docs">API documentation</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p class="foot-name">Human Data Factory</p>
+    <nav aria-label="Footer">
+      <a href="/app">Dashboard</a>
+      <a href="/docs">API documentation</a>
+      <a href="/healthz">Service health</a>
+    </nav>
+  </footer>
+</body>
+</html>

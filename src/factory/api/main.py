@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Iterator, Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import func, select
@@ -1025,37 +1025,9 @@ def my_tasks(actor: auth.Actor = Depends(submit_roles), db: Session = Depends(ge
 
 # ------------------------------------------------------------------ landing page
 
-@app.get("/", response_class=HTMLResponse, include_in_schema=False)
+@app.get("/", include_in_schema=False)
 def landing():
-    return """<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Human Data Factory</title>
-<style>
-  :root { color-scheme: light dark; }
-  body { font-family: Georgia, 'Times New Roman', serif; max-width: 44rem;
-         margin: 4rem auto; padding: 0 1.25rem; line-height: 1.6;
-         background: #faf7f2; color: #1f1b16; }
-  @media (prefers-color-scheme: dark) { body { background: #16130f; color: #ece7df; } }
-  h1 { font-size: 1.9rem; margin-bottom: .25rem; }
-  .tag { font-style: italic; opacity: .75; margin-top: 0; }
-  ul { padding-left: 1.2rem; }
-  a { color: #a05a2c; }
-  code { font-family: ui-monospace, monospace; font-size: .9em;
-         background: rgba(160,90,44,.12); padding: .1em .35em; border-radius: 4px; }
-</style></head><body>
-<h1>Human Data Factory</h1>
-<p class="tag">Finance &amp; accounting training datasets, produced under audit-grade internal controls.</p>
-<ul>
-  <li>Vetted CPA/CFA experts, qualification-gated by domain track</li>
-  <li>Five-gate QC: deterministic validators &rarr; gold calibration &rarr; autonomous
-      Claude review &rarr; sampled human review &rarr; dual-control release</li>
-  <li>Firm-level billing: metered usage with external invoicing, or embedded Stripe</li>
-  <li>Hash-chained audit trail behind every record shipped</li>
-</ul>
-<p><a href="/app"><strong>Open the dashboard</strong></a> &middot; <a href="/docs">API documentation</a> &middot; <a href="/healthz">health</a></p>
-<p>New deployment? <code>POST /bootstrap</code> creates the first admin user and API key.</p>
-</body></html>"""
+    return FileResponse(DASHBOARD_DIR / "landing.html", media_type="text/html")
 
 
 @app.get("/healthz", include_in_schema=False)
@@ -1074,6 +1046,11 @@ DASHBOARD_DIR = Path(__file__).resolve().parent.parent / "dashboard"
 @app.get("/app/", include_in_schema=False)
 def dashboard_shell():
     return FileResponse(DASHBOARD_DIR / "index.html", media_type="text/html")
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    return FileResponse(DASHBOARD_DIR / "logo.png", media_type="image/png")
 
 
 app.mount("/app", StaticFiles(directory=DASHBOARD_DIR), name="dashboard")
